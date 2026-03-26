@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Combat Weight Toolbox — Practitioner</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f9f8f6;
+    --border: #e2dfd8;
+    --border2: #ccc9c0;
+    --accent: #1c3a2a;
+    --accent-soft: #eaf0ec;
+    --text: #1a1a18;
+    --muted: #6b6860;
+    --muted2: #a09d96;
+    --safe: #14532d;
+    --safe-bg: #f0fdf4;
+    --safe-border: #bbf7d0;
+    --warn: #78350f;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #991b1b;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 24px 80px;
+  }
+
+  .container { max-width: 680px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--accent);
+    animation: fadeDown 0.5s ease both;
+  }
+
+  .header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  h1 {
+    font-family: 'Libre Baskerville', serif;
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+  }
+
+  h1 em { font-style: italic; font-weight: 400; }
+
+  .version-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #b8cfbf;
+    padding: 4px 10px;
+    border-radius: 2px;
+    white-space: nowrap;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    animation: fadeUp 0.45s ease both;
+  }
+
+  .card:nth-child(2) { animation-delay: 0.08s; }
+  .card:nth-child(3) { animation-delay: 0.16s; }
+  .card:nth-child(4) { animation-delay: 0.24s; }
+  .card:nth-child(5) { animation-delay: 0.32s; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .step-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent);
+    padding: 2px 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .card-body { padding: 20px; }
+
+  /* Fields */
+  .fields { display: grid; gap: 14px; }
+
+  .fields-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .fields-3col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 500px) {
+    .fields-2col, .fields-3col { grid-template-columns: 1fr; }
+  }
+
+  .field-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 9px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(28,58,42,0.07);
+  }
+
+  .field-hint {
+    font-size: 10px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Result box */
+  .result-box {
+    margin-top: 16px;
+    background: var(--accent-soft);
+    border: 1px solid #b8cfbf;
+    border-radius: 3px;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .result-note {
+    font-size: 11px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    margin-top: 3px;
+  }
+
+  .result-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    transition: color 0.2s;
+  }
+
+  /* Alert */
+  .alert {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .alert.show { display: flex; }
+  .alert.warn   { background: var(--warn-bg);   border: 1px solid var(--warn-border);   color: var(--warn); }
+  .alert.danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+
+  /* Button */
+  .btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    margin-bottom: 16px;
+  }
+
+  .btn:hover { background: #0f2318; }
+  .btn:active { transform: scale(0.998); }
+
+  /* Final output */
+  #final-grid { display: none; }
+
+  .final-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 0;
+  }
+
+  .final-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 14px 16px;
+  }
+
+  .final-stat.highlight {
+    grid-column: 1 / -1;
+    background: var(--accent-soft);
+    border-color: #b8cfbf;
+  }
+
+  .final-stat-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .final-stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--accent);
+    transition: color 0.2s;
+  }
+
+  .final-stat-value.big { font-size: 36px; }
+  .final-stat-value.safe   { color: var(--safe); }
+  .final-stat-value.warn   { color: var(--warn); }
+  .final-stat-value.danger { color: var(--danger); }
+
+  .final-stat-sub {
+    font-size: 11px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  .final-warning {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  .final-warning.show { display: flex; }
+  .final-warning.warn   { background: var(--warn-bg);   border: 1px solid var(--warn-border);   color: var(--warn); }
+  .final-warning.danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+  .final-warning.ok     { background: var(--safe-bg);   border: 1px solid var(--safe-border);   color: var(--safe); }
+
+  .info-note {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--muted2);
+    font-family: 'DM Mono', monospace;
+    line-height: 1.7;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>Combat Weight<br><em>Screening Tool</em></h1>
+        <p class="subtitle">A three-step evidence-informed formula estimating realistic weigh-in mass and lowest feasible weight class, integrating training-phase fat loss limits and acute pre-competition weight manipulation allowances.</p>
+      </div>
+      <div class="version-badge">Practitioner</div>
+    </div>
+  </header>
+
+  <!-- Athlete Info -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step-badge" style="background:var(--muted2);">Info</span>
+      <span class="card-title">Athlete Information</span>
+    </div>
+    <div class="card-body">
+      <div class="fields-3col">
+        <div class="field">
+          <div class="field-label">Body Weight (lbs)</div>
+          <input id="weight" type="number" placeholder="e.g. 185" step="0.1">
+        </div>
+        <div class="field">
+          <div class="field-label">Body Fat (%)</div>
+          <input id="bf" type="number" placeholder="e.g. 15" step="0.1">
+          <span class="field-hint">Enter as % (e.g. 15)</span>
+        </div>
+        <div class="field">
+          <div class="field-label">Sex</div>
+          <select id="sex">
+            <option value="male">Male (min BF 5%)</option>
+            <option value="female">Female (min BF 18%)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step-badge">Step 1</span>
+      <span class="card-title">Training Phase — Fat Loss Baseline</span>
+    </div>
+    <div class="card-body">
+      <div class="fields-2col">
+        <div class="field">
+          <div class="field-label">Weeks Until Weigh-in</div>
+          <input id="weeks" type="number" placeholder="weeks" value="12">
+        </div>
+        <div class="field">
+          <div class="field-label">Weekly Loss Rate (%)</div>
+          <input id="rate" type="number" value="1.0" step="0.1" max="1.5">
+          <span class="field-hint">Recommended 0.5–1.0%, max 1.5%</span>
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Step 1 Baseline Weight</div>
+        <div class="result-value" id="step1">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step-badge">Step 2</span>
+      <span class="card-title">Final Week — Acute Adjustments</span>
+    </div>
+    <div class="card-body">
+      <div class="fields-2col">
+        <div class="field">
+          <div class="field-label">Carbohydrate Intake</div>
+          <select id="carb">
+            <option value="high" selected>High carb (glycogen −1%)</option>
+            <option value="low">Low carb (glycogen −2%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">Taper Status</div>
+          <select id="taper">
+            <option value="full" selected>Full taper (glycogen −1%)</option>
+            <option value="none">No taper (glycogen −2%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">GI Content Reduction (%)</div>
+          <input id="gi" type="number" value="1.25" step="0.25" min="0.5" max="2.0">
+          <span class="field-hint">Range: 0.5–2.0%</span>
+        </div>
+        <div class="field">
+          <div class="field-label">Water Loss Target (%)</div>
+          <input id="water" type="number" value="4.0" step="0.5" min="0" max="5">
+          <span class="field-hint">Target ~4%, max 5%</span>
+        </div>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Total Acute Reduction</div>
+        <div class="result-value" id="cut">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step-badge">Step 3</span>
+      <span class="card-title">Final Weigh-in Estimate</span>
+    </div>
+    <div class="card-body">
+
+      <button class="btn" onclick="calc()">Calculate Lowest Feasible Weight Class</button>
+
+      <div class="final-grid" id="final-grid">
+        <div class="final-stat highlight">
+          <div class="final-stat-label">Estimated Weigh-in Mass</div>
+          <div class="final-stat-value big" id="final-weight">—</div>
+          <div class="final-stat-sub" id="final-sub">—</div>
+        </div>
+        <div class="final-stat">
+          <div class="final-stat-label">Lean Body Mass (LBM)</div>
+          <div class="final-stat-value" id="lean-mass">—</div>
+        </div>
+        <div class="final-stat">
+          <div class="final-stat-label">Training Phase Loss</div>
+          <div class="final-stat-value" id="training-loss">—</div>
+        </div>
+      </div>
+
+      <div class="final-warning" id="final-warning"></div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function lbs2kg(l) { return l / 2.2046; }
+function kg2lbs(k) { return Math.round(k * 2.2046 * 10) / 10; }
+
+function calc() {
+  const wLbs  = +document.getElementById('weight').value;
+  const bf    = +document.getElementById('bf').value;
+  const weeks = +document.getElementById('weeks').value;
+  const rate  = Math.min(+document.getElementById('rate').value, 1.5);
+  const sex   = document.getElementById('sex').value;
+  const carbMode = document.getElementById('carb').value;
+  const taper    = document.getElementById('taper').value;
+  const gi       = Math.min(Math.max(+document.getElementById('gi').value || 1.25, 0.5), 2.0);
+  const waterInput = +document.getElementById('water').value || 4;
+  const water    = Math.min(waterInput, 5);
+
+  if (!wLbs || !bf || !weeks) {
+    alert('Please fill in body weight, body fat %, and weeks until weigh-in.');
+    return;
+  }
+
+  const w     = lbs2kg(wLbs); // work in kg internally
+  const minBF = sex === 'female' ? 18 : 5;
+  const lean  = w * (1 - bf / 100);
+
+  // Step 1 — compound weekly reduction
+  const timeLimit = w * Math.pow(1 - rate / 100, weeks);
+  const bfLimit   = lean / (1 - minBF / 100);
+  const step1     = Math.max(timeLimit, bfLimit);
+
+  const limitReason = bfLimit > timeLimit
+    ? `Constrained by body fat floor (min ${minBF}% BF)`
+    : `Constrained by time (${weeks} wks × ${rate}%/wk compounded)`;
+
+  document.getElementById('step1').innerHTML = kg2lbs(step1) + ' lbs <span style="font-size:13px;color:var(--muted2);font-weight:400;">(' + step1.toFixed(1) + ' kg)</span>';
+
+  // Step 2 — glycogen: 1% only if high carb AND full taper, else 2%
+  const glyPct   = (carbMode === 'low' || taper === 'none') ? 2.0 : 1.0;
+  const totalCut = glyPct + gi + water;
+  document.getElementById('cut').textContent = totalCut.toFixed(2) + ' %';
+
+  // Step 3
+  const final = step1 * (1 - totalCut / 100);
+
+  document.getElementById('final-weight').innerHTML = kg2lbs(final) + ' lbs <span style="font-size:14px;color:var(--muted2);font-weight:400;">(' + final.toFixed(1) + ' kg)</span>';
+  document.getElementById('lean-mass').innerHTML    = kg2lbs(lean) + ' lbs <span style="font-size:13px;color:var(--muted2);font-weight:400;">(' + lean.toFixed(1) + ' kg)</span>';
+  document.getElementById('training-loss').innerHTML = kg2lbs(w - step1) + ' lbs <span style="font-size:13px;color:var(--muted2);font-weight:400;">(' + (w - step1).toFixed(1) + ' kg)</span>';
+  document.getElementById('final-sub').textContent =
+    `Step 1 ${kg2lbs(step1)} lbs × (1 − ${totalCut.toFixed(2)}%)`;
+
+  document.getElementById('final-grid').style.display = 'grid';
+}
+
+// Live preview Step 1
+['weight','bf','weeks','rate','sex'].forEach(id =>
+  document.getElementById(id)?.addEventListener('input', liveStep1)
+);
+
+// Live preview Step 2
+['carb','taper','gi','water'].forEach(id =>
+  document.getElementById(id)?.addEventListener('input', liveStep2)
+);
+
+function liveStep1() {
+  const wLbs  = +document.getElementById('weight').value;
+  const bf    = +document.getElementById('bf').value;
+  const weeks = +document.getElementById('weeks').value;
+  const rate  = Math.min(+document.getElementById('rate').value || 1, 1.5);
+  const sex   = document.getElementById('sex').value;
+  if (!wLbs || !bf || !weeks) return;
+
+  const w         = lbs2kg(wLbs);
+  const minBF     = sex === 'female' ? 18 : 5;
+  const lean      = w * (1 - bf / 100);
+  const timeLimit = w * Math.pow(1 - rate / 100, weeks);
+  const bfLimit   = lean / (1 - minBF / 100);
+  const step1     = Math.max(timeLimit, bfLimit);
+
+  document.getElementById('step1').innerHTML = kg2lbs(step1) + ' lbs <span style="font-size:13px;color:var(--muted2);font-weight:400;">(' + step1.toFixed(1) + ' kg)</span>';
+}
+
+function liveStep2() {
+  const carbMode   = document.getElementById('carb').value;
+  const taper      = document.getElementById('taper').value;
+  const gi         = Math.min(Math.max(+document.getElementById('gi').value || 1.25, 0.5), 2.0);
+  const waterInput = +document.getElementById('water').value || 4;
+  const water      = Math.min(waterInput, 5);
+  const glyPct     = (carbMode === 'low' || taper === 'none') ? 2.0 : 1.0;
+  const totalCut   = glyPct + gi + water;
+  document.getElementById('cut').textContent = totalCut.toFixed(2) + ' %';
+}
+</script>
+</body>
+</html>
